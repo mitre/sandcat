@@ -17,8 +17,11 @@ class Extension(ABC):
     def check_go_dependencies(self, gocat_dir):
         """Returns True if the golang dependencies are met for this module, False if not."""
         for d in self.dependencies:
-            dep_result = subprocess.run(['go', 'list', d], cwd=gocat_dir,
-                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            try:
+                dep_result = subprocess.run(['go', 'list', d], cwd=gocat_dir,
+                                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            except FileNotFoundError:
+                return False  # Go is not installed: the server hands out the prebuilt agents
             if dep_result.returncode != 0:
                 return False
             if (dep_result.stdout.decode()).strip() != d:

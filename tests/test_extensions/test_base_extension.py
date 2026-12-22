@@ -63,6 +63,12 @@ class TestCheckGoDependencies:
         ext = ConcreteExtension(dependencies=['github.com/foo/bar'])
         assert ext.check_go_dependencies('/gocat') is False
 
+    def test_go_not_installed(self, monkeypatch, tmp_path):
+        """Go is optional: without a go command on the path a dependency counts as not met."""
+        monkeypatch.setenv('PATH', str(tmp_path))
+        ext = ConcreteExtension(dependencies=['github.com/foo/bar'])
+        assert ext.check_go_dependencies(str(tmp_path)) is False
+
     @patch('subprocess.run')
     def test_multiple_deps_all_met(self, mock_run):
         mock_run.side_effect = [
